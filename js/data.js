@@ -2,12 +2,12 @@ const FUNNEL_CONFIG = {
     paywallUrl: "https://checkout.paypro.by/v2/confirm_order/prd_04c90eb422023959/227",
     demoVideos: [
       {
-        title: "Вводное видео 1: как устроены 18 уроков по 5–12 минут",
-        url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title: "Вводное видео 1",
+        url: "https://www.youtube.com/embed/cpligk_Fao0"
       },
       {
-        title: "Вводное видео 2: старт базовых звуков дома без перегруза",
-        url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title: "Вводное видео 2",
+        url: "https://www.youtube.com/embed/ut5SXtXNnr4"
       }
     ],
     screens: [
@@ -83,16 +83,16 @@ const FUNNEL_CONFIG = {
         quote: "Вся программа — это 18 уроков по 5–12 минут: от нуля к базовым звукам без перегруза для вас и ребенка.",
         question: "18 уроков по 5–12 минут для родителей",
         description: "Авторская система дефектолога с 30+ годами стажа. Пошагово показываем, как обучать ребенка базовым звукам и запускать речь дома без сложных терминов.",
-        ctaText: "Перейти к вводным видео"
+        ctaText: "Продолжить"
       },
       {
         id: 7,
         type: "lead",
         photo: "assets/screen-7-lead.jpg",
         quote: "Оставьте e-mail — и при необходимости добавьте удобный мессенджер, чтобы открыть первые видео и увидеть формат курса.",
-        question: "Куда отправить доступ к первым видео?",
+        question: "Как с вами связаться",
         description: "Укажите e-mail. При желании раскройте список и заполните один или несколько мессенджеров/телефон.",
-        submitText: "Открыть первые видео",
+        submitText: "Продолжить",
         nextToPayText: "Перейти к полному курсу (18 уроков)"
       },
       {
