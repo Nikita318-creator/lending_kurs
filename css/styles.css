@@ -1,0 +1,276 @@
+:root {
+    --bg: #0f1115;
+    --card: #181b22;
+    --card-2: #20242e;
+    --text: #f3f5f8;
+    --muted: #9aa2b1;
+    --accent: #4f8cff;
+    --accent-hover: #3a76eb;
+    --border: #2c313d;
+    --ok: #2ecc71;
+    --radius: 18px;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  
+  .shell {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .back-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  
+  .back-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  
+  .progress-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--card-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  
+  .progress-bar {
+    height: 100%;
+    width: 12.5%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  
+  .step-counter {
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 42px;
+    text-align: right;
+  }
+  
+  .screen-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  .expert-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .expert-photo {
+    width: 75%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    border-radius: 16px;
+    object-fit: cover;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+  }
+  
+  .quote-bubble {
+    width: 100%;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #e6eaf2;
+  }
+  
+  .question-title {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  
+  .subcopy {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  
+  .option-btn:hover {
+    border-color: var(--accent);
+  }
+  
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(79, 140, 255, 0.16);
+  }
+  
+  .primary-btn,
+  .pay-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .primary-btn {
+    background: var(--accent);
+    color: #fff;
+  }
+  
+  .primary-btn:hover {
+    background: var(--accent-hover);
+  }
+  
+  .pay-btn {
+    background: var(--ok);
+    color: #0b140e;
+  }
+  
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .field-group label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  
+  .field-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 15px;
+  }
+  
+  details.extra-contacts {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  
+  details.extra-contacts summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  
+  .extra-fields {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .demo-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .demo-video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: none;
+    background: #090a0d;
+  }
+  
+  .price-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  
+  .price-tag {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+  
+  .error-text {
+    color: #ff6b6b;
+    font-size: 13px;
+    margin: 0;
+  }
+  
+  @media (min-width: 768px) {
+    body {
+      padding: 32px 16px;
+    }
+  
+    .screen-card {
+      padding: 26px;
+    }
+  }
