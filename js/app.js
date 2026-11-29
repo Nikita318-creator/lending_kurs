@@ -183,7 +183,7 @@ const state = {
           state.filledChannels = filledChannels;
     
           submitBtn.disabled = true;
-          submitBtn.textContent = "Отправляем...";
+          submitBtn.textContent = "Загрузка...";
     
           try {
             await sendLeadToTelegram({
