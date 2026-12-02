@@ -272,6 +272,70 @@ details.extra-contacts summary {
   margin: 0;
 }
 
+.price-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.promo-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8ab4ff;
+  background: rgba(79, 140, 255, 0.14);
+  border: 1px solid rgba(79, 140, 255, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  line-height: 1.2;
+}
+
+.price-anchor-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 6px 0 8px;
+  flex-wrap: wrap;
+}
+
+.price-anchor-row .new-price-tag {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text);
+}
+
+.old-price-anchor {
+  position: relative;
+  display: inline-block;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--muted);
+}
+
+.old-price-anchor::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 2.5px;
+  background: var(--text);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.price-note-item {
+  margin: 0 0 12px;
+}
+
+.price-note-item:last-child {
+  margin-bottom: 0;
+}
+
 @media (min-width: 768px) {
   body {
     padding: 32px 16px;

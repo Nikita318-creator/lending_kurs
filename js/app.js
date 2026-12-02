@@ -210,24 +210,40 @@ function renderScreen() {
       return;
     }
  
-  if (screen.type === "paywall") {
-    const equivalentsHtml = (screen.priceEquivalents || [])
-      .map((line) => `<div>${line}</div>`)
-      .join("");
-
-    screenRoot.innerHTML = `
-      ${renderExpertBlock(screen)}
-      <h1 class="question-title">${screen.question}</h1>
-      <p class="subcopy">${screen.description}</p>
-      <div class="price-box">
-        <div class="subcopy">Стоимость полного доступа</div>
-        <div class="price-tag">${screen.priceLabel}</div>
-        ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
-        <p class="subcopy">${screen.priceNote}</p>
-      </div>
-      <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
-    `;
-  }
+    if (screen.type === "paywall") {
+      const equivalentsHtml = (screen.priceEquivalents || [])
+        .map((line) => `<div>${line}</div>`)
+        .join("");
+  
+      const notesList = Array.isArray(screen.priceNotes)
+        ? screen.priceNotes
+        : screen.priceNote
+          ? [screen.priceNote]
+          : [];
+  
+      const notesHtml = notesList
+        .map((note) => `<p class="subcopy price-note-item">${note}</p>`)
+        .join("");
+  
+      screenRoot.innerHTML = `
+        ${renderExpertBlock(screen)}
+        <h1 class="question-title">${screen.question}</h1>
+        <p class="subcopy">${screen.description}</p>
+        <div class="price-box">
+          <div class="price-top-row">
+            <span class="subcopy">${screen.priceHeader || "Стоимость полного доступа"}</span>
+            ${screen.promoBadge ? `<span class="promo-pill">${screen.promoBadge}</span>` : ""}
+          </div>
+          <div class="price-anchor-row">
+            <span class="price-tag new-price-tag">${screen.priceLabel}</span>
+            ${screen.oldPriceLabel ? `<span class="old-price-anchor">${screen.oldPriceLabel}</span>` : ""}
+          </div>
+          ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
+          ${notesHtml}
+        </div>
+        <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
+      `;
+    }
 }
 
 backBtn.addEventListener("click", () => {
