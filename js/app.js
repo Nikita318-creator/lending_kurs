@@ -23,7 +23,7 @@ function renderHeader(screen) {
   progressBar.style.width = `${(screen.id / total) * 100}%`;
   backBtn.disabled = state.stepIndex === 0;
 }
-
+ 
 function renderExpertBlock(screen) {
   return `
     <div class="expert-header">
