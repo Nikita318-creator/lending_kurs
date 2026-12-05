@@ -2,6 +2,8 @@ const state = {
   stepIndex: 0,
   answers: {},
   leadSubmitted: false,
+  paywallReachedSent: false,
+  checkoutClickedSent: false,
   contacts: {
     email: "",
     telegram: "",
@@ -23,7 +25,7 @@ function renderHeader(screen) {
   progressBar.style.width = `${(screen.id / total) * 100}%`;
   backBtn.disabled = state.stepIndex === 0;
 }
- 
+
 function renderExpertBlock(screen) {
   return `
     <div class="expert-header">
@@ -84,166 +86,188 @@ function renderScreen() {
   }
 
   if (screen.type === "lead") {
-      const hasExtra = Boolean(
-        state.contacts.telegram ||
-        state.contacts.phone ||
-        state.contacts.viber ||
-        state.contacts.whatsapp
-      );
-  
-      screenRoot.innerHTML = `
-        ${renderExpertBlock(screen)}
-        <h1 class="question-title">${screen.question}</h1>
-        <p class="subcopy">${screen.description}</p>
-  
-        <form id="leadForm" class="field-group" novalidate>
-          <div class="field-group">
-            <label for="emailInput">E-mail</label>
-            <input id="emailInput" type="email" placeholder="name@example.com" value="${state.contacts.email}" />
-          </div>
-  
-          <details class="extra-contacts" ${hasExtra ? "open" : ""}>
-            <summary>Выбрать другой способ связи (можно заполнить несколько)</summary>
-            <div class="extra-fields">
-              <div class="field-group">
-                <label for="tgInput">Telegram (@username или номер)</label>
-                <input id="tgInput" type="text" placeholder="@username" value="${state.contacts.telegram}" />
-              </div>
-              <div class="field-group">
-                <label for="phoneInput">Телефон</label>
-                <input id="phoneInput" type="tel" placeholder="+375 29 ..." value="${state.contacts.phone}" />
-              </div>
-              <div class="field-group">
-                <label for="viberInput">Viber</label>
-                <input id="viberInput" type="text" placeholder="Номер или ссылка Viber" value="${state.contacts.viber}" />
-              </div>
-              <div class="field-group">
-                <label for="waInput">WhatsApp</label>
-                <input id="waInput" type="text" placeholder="Номер WhatsApp" value="${state.contacts.whatsapp}" />
-              </div>
-            </div>
-          </details>
-  
-          <p id="leadError" class="error-text"></p>
-          <button
-            type="submit"
-            id="leadSubmitBtn"
-            class="primary-btn"
-            style="display: ${state.leadSubmitted ? "none" : "inline-flex"};"
-          >${screen.submitText}</button>
-        </form>
-  
-        <div id="demoContainer" class="demo-box" style="display: ${state.leadSubmitted ? "flex" : "none"};">
-          ${FUNNEL_CONFIG.demoVideos
-            .map(
-              (v) => `
-            <div>
-              <p class="subcopy" style="color: var(--text); margin-bottom: 6px;">${v.title}</p>
-              <iframe class="demo-video-frame" src="${v.url}" allowfullscreen loading="lazy"></iframe>
-            </div>
-          `
-            )
-            .join("")}
-          <button type="button" id="goToPaywallBtn" class="primary-btn">${screen.nextToPayText}</button>
+    const hasExtra = Boolean(
+      state.contacts.telegram ||
+      state.contacts.phone ||
+      state.contacts.viber ||
+      state.contacts.whatsapp
+    );
+
+    screenRoot.innerHTML = `
+      ${renderExpertBlock(screen)}
+      <h1 class="question-title">${screen.question}</h1>
+      <p class="subcopy">${screen.description}</p>
+
+      <form id="leadForm" class="field-group" novalidate>
+        <div class="field-group">
+          <label for="emailInput">E-mail</label>
+          <input id="emailInput" type="email" placeholder="name@example.com" value="${state.contacts.email}" />
         </div>
-      `;
-  
-      document.getElementById("leadForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const errorEl = document.getElementById("leadError");
-        const submitBtn = document.getElementById("leadSubmitBtn");
-  
-        const contacts = {
-          email: document.getElementById("emailInput").value.trim(),
-          telegram: document.getElementById("tgInput").value.trim(),
-          phone: document.getElementById("phoneInput").value.trim(),
-          viber: document.getElementById("viberInput").value.trim(),
-          whatsapp: document.getElementById("waInput").value.trim()
-        };
-  
-        const filledChannels = Object.entries(contacts)
-          .filter(([, v]) => Boolean(v))
-          .map(([k]) => k);
-  
-        if (filledChannels.length === 0) {
-          errorEl.textContent = "Укажите хотя бы один способ связи — e-mail, телефон или мессенджер.";
-          return;
-        }
-  
-        if (contacts.email && !contacts.email.includes("@")) {
-          errorEl.textContent = "Введите корректный e-mail или оставьте поле пустым и укажите другой контакт.";
-          return;
-        }
-  
-        errorEl.textContent = "";
-  
-        state.contacts = contacts;
-        state.filledChannels = filledChannels;
-  
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Загрузка...";
-  
-        try {
-          await sendLeadToTelegram({
+
+        <details class="extra-contacts" ${hasExtra ? "open" : ""}>
+          <summary>Выбрать другой способ связи (можно заполнить несколько)</summary>
+          <div class="extra-fields">
+            <div class="field-group">
+              <label for="tgInput">Telegram (@username или номер)</label>
+              <input id="tgInput" type="text" placeholder="@username" value="${state.contacts.telegram}" />
+            </div>
+            <div class="field-group">
+              <label for="phoneInput">Телефон</label>
+              <input id="phoneInput" type="tel" placeholder="+375 29 ..." value="${state.contacts.phone}" />
+            </div>
+            <div class="field-group">
+              <label for="viberInput">Viber</label>
+              <input id="viberInput" type="text" placeholder="Номер или ссылка Viber" value="${state.contacts.viber}" />
+            </div>
+            <div class="field-group">
+              <label for="waInput">WhatsApp</label>
+              <input id="waInput" type="text" placeholder="Номер WhatsApp" value="${state.contacts.whatsapp}" />
+            </div>
+          </div>
+        </details>
+
+        <p id="leadError" class="error-text"></p>
+        <button
+          type="submit"
+          id="leadSubmitBtn"
+          class="primary-btn"
+          style="display: ${state.leadSubmitted ? "none" : "inline-flex"};"
+        >${screen.submitText}</button>
+      </form>
+
+      <div id="demoContainer" class="demo-box" style="display: ${state.leadSubmitted ? "flex" : "none"};">
+        ${FUNNEL_CONFIG.demoVideos
+          .map(
+            (v) => `
+          <div>
+            <p class="subcopy" style="color: var(--text); margin-bottom: 6px;">${v.title}</p>
+            <iframe class="demo-video-frame" src="${v.url}" allowfullscreen loading="lazy"></iframe>
+          </div>
+        `
+          )
+          .join("")}
+        <button type="button" id="goToPaywallBtn" class="primary-btn">${screen.nextToPayText}</button>
+      </div>
+    `;
+
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById("leadError");
+      const submitBtn = document.getElementById("leadSubmitBtn");
+
+      const contacts = {
+        email: document.getElementById("emailInput").value.trim(),
+        telegram: document.getElementById("tgInput").value.trim(),
+        phone: document.getElementById("phoneInput").value.trim(),
+        viber: document.getElementById("viberInput").value.trim(),
+        whatsapp: document.getElementById("waInput").value.trim()
+      };
+
+      const filledChannels = Object.entries(contacts)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => k);
+
+      if (filledChannels.length === 0) {
+        errorEl.textContent = "Укажите хотя бы один способ связи — e-mail, телефон или мессенджер.";
+        return;
+      }
+
+      if (contacts.email && !contacts.email.includes("@")) {
+        errorEl.textContent = "Введите корректный e-mail или оставьте поле пустым и укажите другой контакт.";
+        return;
+      }
+
+      errorEl.textContent = "";
+
+      state.contacts = contacts;
+      state.filledChannels = filledChannels;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Загрузка...";
+
+      try {
+        await sendLeadToTelegram({
+          contacts: state.contacts,
+          filledChannels: state.filledChannels,
+          answers: state.answers
+        });
+      } catch (err) {
+        console.error(err);
+      }
+
+      state.leadSubmitted = true;
+      submitBtn.disabled = false;
+      submitBtn.textContent = screen.submitText;
+      submitBtn.style.display = "none";
+      document.getElementById("demoContainer").style.display = "flex";
+    });
+
+    const goPayBtn = document.getElementById("goToPaywallBtn");
+    if (goPayBtn) {
+      goPayBtn.addEventListener("click", () => {
+        if (!state.paywallReachedSent) {
+          state.paywallReachedSent = true;
+          sendPaywallReachedToTelegram({
             contacts: state.contacts,
             filledChannels: state.filledChannels,
             answers: state.answers
-          });
-        } catch (err) {
-          console.error(err);
+          }).catch((err) => console.error(err));
         }
-  
-        state.leadSubmitted = true;
-        submitBtn.disabled = false;
-        submitBtn.textContent = screen.submitText;
-        submitBtn.style.display = "none";
-        document.getElementById("demoContainer").style.display = "flex";
+        state.stepIndex += 1;
+        renderScreen();
       });
-  
-      const goPayBtn = document.getElementById("goToPaywallBtn");
-      if (goPayBtn) {
-        goPayBtn.addEventListener("click", () => {
-          state.stepIndex += 1;
-          renderScreen();
-        });
-      }
-      return;
     }
- 
-    if (screen.type === "paywall") {
-      const equivalentsHtml = (screen.priceEquivalents || [])
-        .map((line) => `<div>${line}</div>`)
-        .join("");
-  
-      const notesList = Array.isArray(screen.priceNotes)
-        ? screen.priceNotes
-        : screen.priceNote
-          ? [screen.priceNote]
-          : [];
-  
-      const notesHtml = notesList
-        .map((note) => `<p class="subcopy price-note-item">${note}</p>`)
-        .join("");
-  
-      screenRoot.innerHTML = `
-        ${renderExpertBlock(screen)}
-        <h1 class="question-title">${screen.question}</h1>
-        <p class="subcopy">${screen.description}</p>
-        <div class="price-box">
-          <div class="price-top-row">
-            <span class="subcopy">${screen.priceHeader || "Стоимость полного доступа"}</span>
-            ${screen.promoBadge ? `<span class="promo-pill">${screen.promoBadge}</span>` : ""}
-          </div>
-          <div class="price-anchor-row">
-            <span class="price-tag new-price-tag">${screen.priceLabel}</span>
-            ${screen.oldPriceLabel ? `<span class="old-price-anchor">${screen.oldPriceLabel}</span>` : ""}
-          </div>
-          ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
-          ${notesHtml}
+    return;
+  }
+
+  if (screen.type === "paywall") {
+    const equivalentsHtml = (screen.priceEquivalents || [])
+      .map((line) => `<div>${line}</div>`)
+      .join("");
+
+    const notesList = Array.isArray(screen.priceNotes)
+      ? screen.priceNotes
+      : screen.priceNote
+        ? [screen.priceNote]
+        : [];
+
+    const notesHtml = notesList
+      .map((note) => `<p class="subcopy price-note-item">${note}</p>`)
+      .join("");
+
+    screenRoot.innerHTML = `
+      ${renderExpertBlock(screen)}
+      <h1 class="question-title">${screen.question}</h1>
+      <p class="subcopy">${screen.description}</p>
+      <div class="price-box">
+        <div class="price-top-row">
+          <span class="subcopy">${screen.priceHeader || "Стоимость полного доступа"}</span>
+          ${screen.promoBadge ? `<span class="promo-pill">${screen.promoBadge}</span>` : ""}
         </div>
-        <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
-      `;
+        <div class="price-anchor-row">
+          <span class="price-tag new-price-tag">${screen.priceLabel}</span>
+          ${screen.oldPriceLabel ? `<span class="old-price-anchor">${screen.oldPriceLabel}</span>` : ""}
+        </div>
+        ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
+        ${notesHtml}
+      </div>
+      <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
+    `;
+
+    // <-- ВОТ СЮДА ВСТАВЛЯЕТСЯ ОБРАБОТЧИК КЛИКА ПО КНОПКЕ ОПЛАТЫ
+    const payBtn = screenRoot.querySelector(".pay-btn");
+    if (payBtn) {
+      payBtn.addEventListener("click", () => {
+        if (state.checkoutClickedSent) return;
+        state.checkoutClickedSent = true;
+        sendCheckoutClickToTelegram({
+          contacts: state.contacts,
+          filledChannels: state.filledChannels,
+          answers: state.answers
+        }).catch((err) => console.error(err));
+      });
     }
+  }
 }
 
 backBtn.addEventListener("click", () => {
