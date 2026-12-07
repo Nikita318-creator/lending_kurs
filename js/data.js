@@ -1,5 +1,5 @@
 const FUNNEL_CONFIG = {
-  paywallUrl: "https://checkout.paypro.by/v2/confirm_order/prd_04c90eb422023959/227",
+  paywallUrl: "https://checkout.paypro.by/v2/confirm_order/prd_da10042494e69f30/227",
   demoVideos: [
     {
       title: "Вводное видео 1",
