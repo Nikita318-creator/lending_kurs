@@ -9,7 +9,15 @@ const FUNNEL_CONFIG = {
       title: "Вводное видео 2",
       url: "https://www.youtube.com/embed/ut5SXtXNnr4"
     }
-  ], 
+  ],
+  reviewsTitle: "Отзывы мам, прошедших программу по авторской методике, чьи дети заговорили",
+  reviews: [
+    { src: "assets/otzyv1.jpeg", alt: "Отзыв мамы 1" },
+    { src: "assets/otzyv2.jpeg", alt: "Отзыв мамы 2" },
+    { src: "assets/otzyv3.jpeg", alt: "Отзыв мамы 3" },
+    { src: "assets/otzyv4.jpeg", alt: "Отзыв мамы 4" },
+    { src: "assets/otzyv5.jpeg", alt: "Отзыв мамы 5" }
+  ],
   screens: [
     {
       id: 1,

@@ -93,6 +93,50 @@ function renderScreen() {
       state.contacts.whatsapp
     );
 
+    const reviews = FUNNEL_CONFIG.reviews || [];
+    const reviewsTitle =
+      FUNNEL_CONFIG.reviewsTitle ||
+      "Отзывы мам, прошедших программу по авторской методике, чьи дети заговорили";
+
+    const reviewsHtml = reviews.length
+      ? `
+        <div class="reviews-section" aria-label="Отзывы родителей">
+          <div class="reviews-header">
+            <p class="reviews-title">${reviewsTitle}</p>
+            <div class="reviews-controls">
+              <button type="button" id="prevReviewBtn" class="review-nav-btn" aria-label="Предыдущий отзыв">‹</button>
+              <span id="reviewCounter" class="review-counter">1 / ${reviews.length}</span>
+              <button type="button" id="nextReviewBtn" class="review-nav-btn" aria-label="Следующий отзыв">›</button>
+            </div>
+          </div>
+          <div id="reviewsTrack" class="reviews-track">
+            ${reviews
+              .map(
+                (item, idx) => `
+              <figure class="review-card" data-review-index="${idx}">
+                <img
+                  src="${item.src}"
+                  alt="${item.alt || `Отзыв ${idx + 1}`}"
+                  loading="lazy"
+                  onerror="this.closest('.review-card').classList.add('is-broken')"
+                />
+              </figure>
+            `
+              )
+              .join("")}
+          </div>
+          <div id="reviewDots" class="review-dots">
+            ${reviews
+              .map(
+                (_, idx) =>
+                  `<button type="button" class="review-dot ${idx === 0 ? "active" : ""}" data-dot-index="${idx}" aria-label="Отзыв ${idx + 1}"></button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
+
     screenRoot.innerHTML = `
       ${renderExpertBlock(screen)}
       <h1 class="question-title">${screen.question}</h1>
@@ -146,9 +190,101 @@ function renderScreen() {
         `
           )
           .join("")}
+        ${reviewsHtml}
         <button type="button" id="goToPaywallBtn" class="primary-btn">${screen.nextToPayText}</button>
       </div>
     `;
+
+    let activeReviewIdx = 0;
+    const track = document.getElementById("reviewsTrack");
+    const counterEl = document.getElementById("reviewCounter");
+    const prevBtn = document.getElementById("prevReviewBtn");
+    const nextBtn = document.getElementById("nextReviewBtn");
+    const dots = Array.from(screenRoot.querySelectorAll(".review-dot"));
+    const cards = Array.from(screenRoot.querySelectorAll(".review-card"));
+
+    function setActiveReview(index, scrollSmooth = true) {
+      if (!cards.length) return;
+      const clamped = Math.max(0, Math.min(cards.length - 1, index));
+      activeReviewIdx = clamped;
+
+      if (counterEl) {
+        counterEl.textContent = `${clamped + 1} / ${cards.length}`;
+      }
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === clamped);
+      });
+      if (track && cards[clamped]) {
+        track.scrollTo({
+          left: cards[clamped].offsetLeft - track.offsetLeft,
+          behavior: scrollSmooth ? "smooth" : "auto"
+        });
+      }
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => setActiveReview(activeReviewIdx - 1));
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => setActiveReview(activeReviewIdx + 1));
+    }
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        setActiveReview(Number(dot.dataset.dotIndex || 0));
+      });
+    });
+
+    if (track && cards.length) {
+      let scrollTimer = null;
+      track.addEventListener(
+        "scroll",
+        () => {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            const currentLeft = track.scrollLeft;
+            let closestIdx = 0;
+            let minDiff = Infinity;
+            cards.forEach((card, idx) => {
+              const diff = Math.abs(card.offsetLeft - track.offsetLeft - currentLeft);
+              if (diff < minDiff) {
+                minDiff = diff;
+                closestIdx = idx;
+              }
+            });
+            activeReviewIdx = closestIdx;
+            if (counterEl) {
+              counterEl.textContent = `${closestIdx + 1} / ${cards.length}`;
+            }
+            dots.forEach((dot, i) => {
+              dot.classList.toggle("active", i === closestIdx);
+            });
+          }, 80);
+        },
+        { passive: true }
+      );
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const img = card.querySelector("img");
+        if (!img || card.classList.contains("is-broken")) return;
+        const modal = document.createElement("div");
+        modal.className = "review-lightbox";
+        modal.innerHTML = `
+          <div class="review-lightbox-inner" role="dialog" aria-modal="true">
+            <button type="button" class="review-lightbox-close" aria-label="Закрыть">✕</button>
+            <img src="${img.src}" alt="${img.alt}" />
+          </div>
+        `;
+        const closeModal = () => modal.remove();
+        modal.addEventListener("click", (ev) => {
+          if (ev.target === modal || ev.target.closest(".review-lightbox-close")) {
+            closeModal();
+          }
+        });
+        document.body.appendChild(modal);
+      });
+    });
 
     document.getElementById("leadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -200,6 +336,7 @@ function renderScreen() {
       submitBtn.textContent = screen.submitText;
       submitBtn.style.display = "none";
       document.getElementById("demoContainer").style.display = "flex";
+      requestAnimationFrame(() => setActiveReview(0, false));
     });
 
     const goPayBtn = document.getElementById("goToPaywallBtn");
