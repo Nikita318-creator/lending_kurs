@@ -1,5 +1,3 @@
-const SHORT_MILESTONE_SCREENS = new Set([2, 10, 20]);
-
 const state = {
   stepIndex: 0,
   answers: {},
@@ -22,7 +20,9 @@ const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
 function hasAnyContact(contacts = state.contacts) {
-  return Object.values(contacts || {}).some((val) => Boolean(String(val || "").trim()));
+  return Object.values(contacts || {}).some((val) =>
+    Boolean(String(val || "").trim())
+  );
 }
 
 function getLongPushPayload() {
@@ -59,7 +59,7 @@ function getAnalyticsUserId() {
 
 function trackScreenCompleted(screenId) {
   const numericId = Number(screenId);
-  if (!SHORT_MILESTONE_SCREENS.has(numericId)) return;
+  if (![2, 10, 20].includes(numericId)) return;
 
   const sessionKey = `speechFunnelTrackedScreens:${numericId}`;
   try {
@@ -81,8 +81,6 @@ function renderHeader(screen) {
 }
 
 function renderExpertBlock(screen) {
-  // A screen may provide answer-specific expert replies.
-  // The key is the answer selected on the screen specified by quoteAnswerScreen.
   const sourceScreenId = screen.quoteAnswerScreen || 14;
   const previousAnswer = state.answers[sourceScreenId];
   const expertQuote =
@@ -105,6 +103,8 @@ function renderExpertBlock(screen) {
 
 function renderScreen() {
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
+  if (!screen) return;
+
   renderHeader(screen);
   trackScreenCompleted(screen.id);
 

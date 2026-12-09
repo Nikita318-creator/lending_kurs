@@ -1,6 +1,5 @@
 const TELEGRAM_BOT_TOKEN = "9015957345:AAFnAMv3-AObD3f6uHDi4Wza5vlA0u7AYfI";
 const TELEGRAM_CHAT_ID = "1059302098";
-const SHORT_MILESTONE_SCREENS = new Set([2, 10, 20]);
 
 function hasContactsInPayload(payload = {}) {
   return Object.values(payload.contacts || {}).some((val) =>
@@ -95,7 +94,7 @@ async function sendCheckoutClickToTelegram(payload) {
 // Progress ping for milestone screens (2, 10, 20) only; contains no answers or contact fields.
 async function sendScreenProgressWebhook(payload = {}) {
   const screenId = Number(payload.screenId);
-  if (!SHORT_MILESTONE_SCREENS.has(screenId)) return;
+  if (![2, 10, 20].includes(screenId)) return;
 
   const userId = String(payload.userId || "unknown");
   const text = `Пройден экран номер - ${screenId} для юзера с id = ${userId}`;
