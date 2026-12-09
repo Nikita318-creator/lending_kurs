@@ -22,19 +22,23 @@ const backBtn = document.getElementById("backBtn");
 // Anonymous stable user ID and one progress ping per screen per browser session.
 function getAnalyticsUserId() {
   const key = "speechFunnelAnalyticsUserId";
+
   try {
     let id = localStorage.getItem(key);
+
     if (!id) {
-      id = (typeof crypto !== "undefined" && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      id = String(Math.floor(100000 + Math.random() * 900000));
       localStorage.setItem(key, id);
     }
+
     return id;
   } catch (err) {
     if (!state.analyticsUserId) {
-      state.analyticsUserId = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      state.analyticsUserId = String(
+        Math.floor(100000 + Math.random() * 900000)
+      );
     }
+
     return state.analyticsUserId;
   }
 }
