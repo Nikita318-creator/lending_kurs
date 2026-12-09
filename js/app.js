@@ -19,6 +19,34 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
+// Постоянный анонимный идентификатор пользователя для аналитики прохождения.
+function getAnalyticsUserId() {
+  const storageKey = "speechFunnelAnalyticsUserId";
+  try {
+    let userId = localStorage.getItem(storageKey);
+    if (!userId) {
+      userId = (typeof crypto !== "undefined" && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(storageKey, userId);
+    }
+    return userId;
+  } catch (err) {
+    // Если localStorage недоступен, сохраняем ID в памяти текущей вкладки.
+    if (!state.analyticsUserId) {
+      state.analyticsUserId = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+    return state.analyticsUserId;
+  }
+}
+
+function trackScreenCompleted(screenId) {
+  sendScreenProgressWebhook({
+    screenId,
+    userId: getAnalyticsUserId()
+  }).catch((err) => console.error("Screen analytics webhook failed:", err));
+}
+
 function renderHeader(screen) {
   const total = FUNNEL_CONFIG.screens.length;
   stepCounter.textContent = `${screen.id} / ${total}`;
@@ -27,6 +55,15 @@ function renderHeader(screen) {
 }
 
 function renderExpertBlock(screen) {
+  // A screen may provide answer-specific expert replies.
+  // The key is the answer selected on the screen specified by quoteAnswerScreen.
+  const sourceScreenId = screen.quoteAnswerScreen || 14;
+  const previousAnswer = state.answers[sourceScreenId];
+  const expertQuote =
+    (previousAnswer && screen.quoteByAnswer && screen.quoteByAnswer[previousAnswer]) ||
+    screen.quote ||
+    "";
+
   return `
     <div class="expert-header">
       <img
@@ -35,7 +72,7 @@ function renderExpertBlock(screen) {
         alt="Эксперт-дефектолог"
         onerror="this.style.display='none'"
       />
-      <div class="quote-bubble">${screen.quote}</div>
+      <div class="quote-bubble">${expertQuote}</div>
     </div>
   `;
 }

@@ -70,3 +70,10 @@ async function sendCheckoutClickToTelegram(payload) {
 
   await postTelegramMessage(text);
 }
+\n// Короткое событие прохождения экрана: без ответов и контактных данных.
+async function sendScreenProgressWebhook(payload = {}) {
+  const userId = String(payload.userId || "unknown");
+  const screenId = Number(payload.screenId);
+  const text = `Пройден экран номер - ${screenId} для юзера с id = ${userId}`;
+  await postTelegramMessage(text);
+}
