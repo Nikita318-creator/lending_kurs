@@ -1,3 +1,5 @@
+const SHORT_MILESTONE_SCREENS = new Set([2, 10, 20]);
+
 const state = {
   stepIndex: 0,
   answers: {},
@@ -19,7 +21,19 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
-// Anonymous stable user ID and one progress ping per screen per browser session.
+function hasAnyContact(contacts = state.contacts) {
+  return Object.values(contacts || {}).some((val) => Boolean(String(val || "").trim()));
+}
+
+function getLongPushPayload() {
+  return {
+    contacts: state.contacts,
+    filledChannels: state.filledChannels,
+    answers: state.answers
+  };
+}
+
+// Anonymous stable user ID and one progress ping per milestone screen per browser session.
 function getAnalyticsUserId() {
   const key = "speechFunnelAnalyticsUserId";
 
@@ -44,14 +58,18 @@ function getAnalyticsUserId() {
 }
 
 function trackScreenCompleted(screenId) {
-  const sessionKey = `speechFunnelTrackedScreens:${screenId}`;
+  const numericId = Number(screenId);
+  if (!SHORT_MILESTONE_SCREENS.has(numericId)) return;
+
+  const sessionKey = `speechFunnelTrackedScreens:${numericId}`;
   try {
     if (sessionStorage.getItem(sessionKey)) return;
     sessionStorage.setItem(sessionKey, "1");
   } catch (err) {
     // If sessionStorage is blocked, still attempt the event.
   }
-  sendScreenProgressWebhook({ screenId, userId: getAnalyticsUserId() })
+
+  sendScreenProgressWebhook({ screenId: numericId, userId: getAnalyticsUserId() })
     .catch((err) => console.error("Screen progress webhook failed:", err));
 }
 
@@ -282,14 +300,12 @@ function renderScreen() {
       submitBtn.disabled = true;
       submitBtn.textContent = "Загрузка...";
 
-      try {
-        await sendLeadToTelegram({
-          contacts: state.contacts,
-          filledChannels: state.filledChannels,
-          answers: state.answers
-        });
-      } catch (err) {
-        console.error(err);
+      if (hasAnyContact(state.contacts)) {
+        try {
+          await sendLeadToTelegram(getLongPushPayload());
+        } catch (err) {
+          console.error(err);
+        }
       }
 
       state.leadSubmitted = true;
@@ -302,13 +318,10 @@ function renderScreen() {
     const goPayBtn = document.getElementById("goToPaywallBtn");
     if (goPayBtn) {
       goPayBtn.addEventListener("click", () => {
-        if (!state.paywallReachedSent) {
+        if (!state.paywallReachedSent && hasAnyContact(state.contacts)) {
           state.paywallReachedSent = true;
-          sendPaywallReachedToTelegram({
-            contacts: state.contacts,
-            filledChannels: state.filledChannels,
-            answers: state.answers
-          }).catch((err) => console.error(err));
+          sendPaywallReachedToTelegram(getLongPushPayload())
+            .catch((err) => console.error(err));
         }
         state.stepIndex += 1;
         renderScreen();
@@ -351,17 +364,13 @@ function renderScreen() {
       <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
     `;
 
-    // <-- ВОТ СЮДА ВСТАВЛЯЕТСЯ ОБРАБОТЧИК КЛИКА ПО КНОПКЕ ОПЛАТЫ
     const payBtn = screenRoot.querySelector(".pay-btn");
     if (payBtn) {
       payBtn.addEventListener("click", () => {
-        if (state.checkoutClickedSent) return;
+        if (state.checkoutClickedSent || !hasAnyContact(state.contacts)) return;
         state.checkoutClickedSent = true;
-        sendCheckoutClickToTelegram({
-          contacts: state.contacts,
-          filledChannels: state.filledChannels,
-          answers: state.answers
-        }).catch((err) => console.error(err));
+        sendCheckoutClickToTelegram(getLongPushPayload())
+          .catch((err) => console.error(err));
       });
     }
   }
