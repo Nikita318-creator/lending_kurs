@@ -13,8 +13,16 @@ async function postTelegramMessage(text) {
     })
   });
 
-  if (!response.ok) {
-    throw new Error(`Telegram API error: ${response.status}`);
+  let result;
+  try {
+    result = await response.json();
+  } catch (err) {
+    throw new Error(`Telegram returned a non-JSON response (HTTP ${response.status})`);
+  }
+
+  if (!response.ok || result?.ok !== true) {
+    const detail = result?.description || `HTTP ${response.status}`;
+    throw new Error(`Telegram sendMessage failed: ${detail}`);
   }
 }
 
@@ -70,7 +78,8 @@ async function sendCheckoutClickToTelegram(payload) {
 
   await postTelegramMessage(text);
 }
-\n// Короткое событие прохождения экрана: без ответов и контактных данных.
+
+// Progress ping contains no answers, email, phone, or messenger fields.
 async function sendScreenProgressWebhook(payload = {}) {
   const userId = String(payload.userId || "unknown");
   const screenId = Number(payload.screenId);

@@ -19,20 +19,19 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
-// Постоянный анонимный идентификатор пользователя для аналитики прохождения.
+// Anonymous stable user ID and one progress ping per screen per browser session.
 function getAnalyticsUserId() {
-  const storageKey = "speechFunnelAnalyticsUserId";
+  const key = "speechFunnelAnalyticsUserId";
   try {
-    let userId = localStorage.getItem(storageKey);
-    if (!userId) {
-      userId = (typeof crypto !== "undefined" && crypto.randomUUID)
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = (typeof crypto !== "undefined" && crypto.randomUUID)
         ? crypto.randomUUID()
         : `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-      localStorage.setItem(storageKey, userId);
+      localStorage.setItem(key, id);
     }
-    return userId;
+    return id;
   } catch (err) {
-    // Если localStorage недоступен, сохраняем ID в памяти текущей вкладки.
     if (!state.analyticsUserId) {
       state.analyticsUserId = `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
     }
@@ -41,10 +40,15 @@ function getAnalyticsUserId() {
 }
 
 function trackScreenCompleted(screenId) {
-  sendScreenProgressWebhook({
-    screenId,
-    userId: getAnalyticsUserId()
-  }).catch((err) => console.error("Screen analytics webhook failed:", err));
+  const sessionKey = `speechFunnelTrackedScreens:${screenId}`;
+  try {
+    if (sessionStorage.getItem(sessionKey)) return;
+    sessionStorage.setItem(sessionKey, "1");
+  } catch (err) {
+    // If sessionStorage is blocked, still attempt the event.
+  }
+  sendScreenProgressWebhook({ screenId, userId: getAnalyticsUserId() })
+    .catch((err) => console.error("Screen progress webhook failed:", err));
 }
 
 function renderHeader(screen) {
@@ -80,6 +84,7 @@ function renderExpertBlock(screen) {
 function renderScreen() {
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
   renderHeader(screen);
+  trackScreenCompleted(screen.id);
 
   if (screen.type === "quiz") {
     const currentAnswer = state.answers[screen.id];
