@@ -148,8 +148,23 @@ body {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.option-btn:hover {
-  border-color: var(--accent);
+/* Hover-подсветка только на устройствах с настоящим hover.
+   На тач-экранах :hover может «залипать» после тапа и подсвечивать
+   опцию на следующем экране в той же позиции. */
+@media (hover: hover) and (pointer: fine) {
+  .option-btn:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* Не оставляем рамку у кнопки после обычного тапа. */
+.option-btn:focus {
+  outline: none;
+}
+
+.option-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .option-btn.selected {
