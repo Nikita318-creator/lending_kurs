@@ -4,6 +4,7 @@ const state = {
   leadSubmitted: false,
   paywallReachedSent: false,
   checkoutClickedSent: false,
+  reviewIndex: 0,
   contacts: {
     email: "",
     telegram: "",
@@ -101,6 +102,133 @@ function renderExpertBlock(screen) {
   `;
 }
 
+function openReviewLightbox(src, alt) {
+  const modal = document.createElement("div");
+  modal.className = "review-lightbox";
+  modal.innerHTML = `
+    <div class="review-lightbox-inner" role="dialog" aria-modal="true">
+      <button type="button" class="review-lightbox-close" aria-label="Закрыть">✕</button>
+      <img src="${src}" alt="${alt}" />
+    </div>
+  `;
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal || ev.target.closest(".review-lightbox-close")) {
+      modal.remove();
+    }
+  });
+  document.body.appendChild(modal);
+}
+
+function renderReviewsCarousel() {
+  const reviews = Array.isArray(FUNNEL_CONFIG.reviews) ? FUNNEL_CONFIG.reviews : [];
+  if (!reviews.length) return "";
+
+  const reviewsTitle =
+    FUNNEL_CONFIG.reviewsTitle ||
+    "Отзывы мам, прошедших программу по авторской методике, чьи дети заговорили";
+
+  const safeIndex = ((state.reviewIndex % reviews.length) + reviews.length) % reviews.length;
+  state.reviewIndex = safeIndex;
+  const current = reviews[safeIndex];
+
+  const dotsHtml = reviews
+    .map(
+      (_, idx) => `
+        <button
+          type="button"
+          class="carousel-dot ${idx === safeIndex ? "is-active" : ""}"
+          data-dot-index="${idx}"
+          aria-label="Отзыв ${idx + 1}"
+        ></button>
+      `
+    )
+    .join("");
+
+  return `
+    <section class="reviews-section" aria-label="Отзывы родителей">
+      <p class="reviews-title">${reviewsTitle}</p>
+      <div class="reviews-carousel">
+        <div class="reviews-viewport">
+          <figure class="review-card" data-src="${current.src}" data-alt="${current.alt || `Отзыв ${safeIndex + 1}`}">
+            <img
+              src="${current.src}"
+              alt="${current.alt || `Отзыв ${safeIndex + 1}`}"
+              loading="lazy"
+              onerror="this.closest('.review-card').classList.add('is-broken')"
+            />
+          </figure>
+        </div>
+        <div class="carousel-controls">
+          <button type="button" id="prevReviewBtn" class="carousel-btn" aria-label="Предыдущий отзыв">←</button>
+          <span id="reviewCounter" class="carousel-counter">${safeIndex + 1} / ${reviews.length}</span>
+          <button type="button" id="nextReviewBtn" class="carousel-btn" aria-label="Следующий отзыв">→</button>
+        </div>
+        <div class="reviews-dots">${dotsHtml}</div>
+      </div>
+    </section>
+  `;
+}
+
+function bindReviewsCarousel() {
+  const reviews = Array.isArray(FUNNEL_CONFIG.reviews) ? FUNNEL_CONFIG.reviews : [];
+  if (!reviews.length) return;
+
+  const prevBtn = document.getElementById("prevReviewBtn");
+  const nextBtn = document.getElementById("nextReviewBtn");
+  const card = screenRoot.querySelector(".reviews-carousel .review-card");
+
+  const updateCarousel = () => {
+    const countEl = document.getElementById("reviewCounter");
+    const dots = screenRoot.querySelectorAll(".carousel-dot");
+    const safeIndex = ((state.reviewIndex % reviews.length) + reviews.length) % reviews.length;
+    state.reviewIndex = safeIndex;
+    const current = reviews[safeIndex];
+
+    if (card) {
+      card.classList.remove("is-broken");
+      card.dataset.src = current.src;
+      card.dataset.alt = current.alt || `Отзыв ${safeIndex + 1}`;
+      const img = card.querySelector("img");
+      if (img) {
+        img.src = current.src;
+        img.alt = current.alt || `Отзыв ${safeIndex + 1}`;
+      }
+    }
+
+    if (countEl) {
+      countEl.textContent = `${safeIndex + 1} / ${reviews.length}`;
+    }
+
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("is-active", idx === safeIndex);
+    });
+  };
+
+  prevBtn?.addEventListener("click", () => {
+    state.reviewIndex = (state.reviewIndex - 1 + reviews.length) % reviews.length;
+    updateCarousel();
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    state.reviewIndex = (state.reviewIndex + 1) % reviews.length;
+    updateCarousel();
+  });
+
+  screenRoot.querySelectorAll(".carousel-dot").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      state.reviewIndex = Number(dot.dataset.dotIndex) || 0;
+      updateCarousel();
+    });
+  });
+
+  card?.addEventListener("click", () => {
+    if (card.classList.contains("is-broken")) return;
+    const src = card.dataset.src;
+    const alt = card.dataset.alt || "Отзыв";
+    if (src) openReviewLightbox(src, alt);
+  });
+}
+
 function renderScreen() {
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
   if (!screen) return;
@@ -157,35 +285,6 @@ function renderScreen() {
       state.contacts.whatsapp
     );
 
-    const reviews = FUNNEL_CONFIG.reviews || [];
-    const reviewsTitle =
-      FUNNEL_CONFIG.reviewsTitle ||
-      "Отзывы мам, прошедших программу по авторской методике, чьи дети заговорили";
-
-    const reviewsHtml = reviews.length
-      ? `
-        <div class="reviews-section" aria-label="Отзывы родителей">
-          <p class="reviews-title">${reviewsTitle}</p>
-          <div class="reviews-list">
-            ${reviews
-              .map(
-                (item, idx) => `
-              <figure class="review-card">
-                <img
-                  src="${item.src}"
-                  alt="${item.alt || `Отзыв ${idx + 1}`}"
-                  loading="lazy"
-                  onerror="this.closest('.review-card').classList.add('is-broken')"
-                />
-              </figure>
-            `
-              )
-              .join("")}
-          </div>
-        </div>
-      `
-      : "";
-
     screenRoot.innerHTML = `
       ${renderExpertBlock(screen)}
       <h1 class="question-title">${screen.question}</h1>
@@ -239,31 +338,9 @@ function renderScreen() {
         `
           )
           .join("")}
-        ${reviewsHtml}
         <button type="button" id="goToPaywallBtn" class="primary-btn">${screen.nextToPayText}</button>
       </div>
     `;
-
-    screenRoot.querySelectorAll(".review-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        const img = card.querySelector("img");
-        if (!img || card.classList.contains("is-broken")) return;
-        const modal = document.createElement("div");
-        modal.className = "review-lightbox";
-        modal.innerHTML = `
-          <div class="review-lightbox-inner" role="dialog" aria-modal="true">
-            <button type="button" class="review-lightbox-close" aria-label="Закрыть">✕</button>
-            <img src="${img.src}" alt="${img.alt}" />
-          </div>
-        `;
-        modal.addEventListener("click", (ev) => {
-          if (ev.target === modal || ev.target.closest(".review-lightbox-close")) {
-            modal.remove();
-          }
-        });
-        document.body.appendChild(modal);
-      });
-    });
 
     document.getElementById("leadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -362,6 +439,7 @@ function renderScreen() {
         ${notesHtml}
       </div>
       <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
+      ${renderReviewsCarousel()}
     `;
 
     const payBtn = screenRoot.querySelector(".pay-btn");
@@ -373,6 +451,8 @@ function renderScreen() {
           .catch((err) => console.error(err));
       });
     }
+
+    bindReviewsCarousel();
   }
 }
 
