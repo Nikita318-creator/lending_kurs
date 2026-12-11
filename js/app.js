@@ -20,6 +20,12 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
 function hasAnyContact(contacts = state.contacts) {
   return Object.values(contacts || {}).some((val) =>
     Boolean(String(val || "").trim())
@@ -235,6 +241,7 @@ function renderScreen() {
 
   renderHeader(screen);
   trackScreenCompleted(screen.id);
+  scrollToTop();
 
   if (screen.type === "quiz") {
     const currentAnswer = state.answers[screen.id];
