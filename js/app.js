@@ -20,6 +20,41 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
+function clearPressedStates() {
+  document.querySelectorAll(".is-pressed").forEach((el) => {
+    el.classList.remove("is-pressed");
+  });
+}
+
+function bindPressFeedback(root = document) {
+  if (!root) return;
+  const buttons = root.querySelectorAll(
+    ".option-btn, .primary-btn, .pay-btn, .back-btn, .carousel-btn"
+  );
+
+  buttons.forEach((btn) => {
+    if (btn.dataset.pressBound === "1") return;
+    btn.dataset.pressBound = "1";
+
+    const pressOn = () => {
+      if (btn.disabled) return;
+      btn.classList.add("is-pressed");
+    };
+    const pressOff = () => {
+      btn.classList.remove("is-pressed");
+    };
+
+    btn.addEventListener("pointerdown", pressOn, { passive: true });
+    btn.addEventListener("pointerup", pressOff, { passive: true });
+    btn.addEventListener("pointercancel", pressOff, { passive: true });
+    btn.addEventListener("pointerleave", pressOff, { passive: true });
+  });
+}
+
+window.addEventListener("pointerup", clearPressedStates, { passive: true });
+window.addEventListener("pointercancel", clearPressedStates, { passive: true });
+window.addEventListener("blur", clearPressedStates);
+
 function scrollToTop() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   document.documentElement.scrollTop = 0;
@@ -109,6 +144,7 @@ function renderExpertBlock(screen) {
 }
 
 function openReviewLightbox(src, alt) {
+  clearPressedStates();
   const modal = document.createElement("div");
   modal.className = "review-lightbox";
   modal.innerHTML = `
@@ -184,6 +220,7 @@ function bindReviewsCarousel() {
   const card = screenRoot.querySelector(".reviews-carousel .review-card");
 
   const updateCarousel = () => {
+    clearPressedStates();
     const countEl = document.getElementById("reviewCounter");
     const dots = screenRoot.querySelectorAll(".carousel-dot");
     const safeIndex = ((state.reviewIndex % reviews.length) + reviews.length) % reviews.length;
@@ -282,7 +319,14 @@ function renderPlanCard(plan, fallbackBadge, fallbackUrl) {
   `;
 }
 
+function finalizeScreenRender() {
+  bindPressFeedback(screenRoot);
+  bindPressFeedback(document);
+}
+
 function renderScreen() {
+  clearPressedStates();
+
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
   if (!screen) return;
 
@@ -313,6 +357,7 @@ function renderScreen() {
         renderScreen();
       });
     });
+    finalizeScreenRender();
     return;
   }
 
@@ -328,6 +373,7 @@ function renderScreen() {
       state.stepIndex += 1;
       renderScreen();
     });
+    finalizeScreenRender();
     return;
   }
 
@@ -398,6 +444,7 @@ function renderScreen() {
 
     document.getElementById("leadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      clearPressedStates();
       const errorEl = document.getElementById("leadError");
       const submitBtn = document.getElementById("leadSubmitBtn");
 
@@ -458,6 +505,7 @@ function renderScreen() {
         renderScreen();
       });
     }
+    finalizeScreenRender();
     return;
   }
 
@@ -498,10 +546,12 @@ function renderScreen() {
     });
 
     bindReviewsCarousel();
+    finalizeScreenRender();
   }
 }
 
 backBtn.addEventListener("click", () => {
+  clearPressedStates();
   if (state.stepIndex > 0) {
     state.stepIndex -= 1;
     renderScreen();

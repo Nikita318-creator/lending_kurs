@@ -145,7 +145,16 @@ body {
   font-size: 15px;
   line-height: 1.35;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.option-btn,
+.primary-btn,
+.pay-btn,
+.back-btn,
+.carousel-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* Hover-подсветка только на устройствах с настоящим hover.
@@ -172,6 +181,13 @@ body {
   background: rgba(79, 140, 255, 0.16);
 }
 
+.option-btn:active,
+.option-btn.is-pressed {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.24);
+  transform: scale(0.99);
+}
+
 .primary-btn,
 .pay-btn {
   width: 100%;
@@ -185,7 +201,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, filter 0.15s ease;
 }
 
 .primary-btn {
@@ -197,9 +213,21 @@ body {
   background: var(--accent-hover);
 }
 
+.primary-btn:active,
+.primary-btn.is-pressed {
+  background: var(--accent-hover);
+  transform: scale(0.99);
+}
+
 .pay-btn {
   background: var(--ok);
   color: #0b140e;
+}
+
+.pay-btn:active,
+.pay-btn.is-pressed {
+  filter: brightness(0.92);
+  transform: scale(0.99);
 }
 
 .pay-btn.is-secondary-btn {
@@ -210,6 +238,21 @@ body {
 
 .pay-btn.is-secondary-btn:hover {
   border-color: var(--accent);
+}
+
+.pay-btn.is-secondary-btn:active,
+.pay-btn.is-secondary-btn.is-pressed {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.14);
+  filter: none;
+  transform: scale(0.99);
+}
+
+.back-btn:not(:disabled):active,
+.back-btn:not(:disabled).is-pressed {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.16);
+  transform: scale(0.97);
 }
 
 .field-group {
@@ -551,7 +594,7 @@ details.extra-contacts summary {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -559,6 +602,13 @@ details.extra-contacts summary {
     border-color: var(--accent);
     background: rgba(79, 140, 255, 0.14);
   }
+}
+
+.carousel-btn:active,
+.carousel-btn.is-pressed {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.22);
+  transform: scale(0.96);
 }
 
 .carousel-counter {
