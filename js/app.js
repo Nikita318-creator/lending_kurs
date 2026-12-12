@@ -235,6 +235,53 @@ function bindReviewsCarousel() {
   });
 }
 
+function renderPlanCard(plan, fallbackBadge, fallbackUrl) {
+  const badgeText = plan.badge || fallbackBadge || "";
+  const badgeHtml = badgeText ? `<span class="promo-pill">${badgeText}</span>` : "";
+  const discountHtml = plan.discountLabel
+    ? `<span class="promo-pill discount-pill">${plan.discountLabel}</span>`
+    : "";
+  const badgesRowHtml =
+    badgeHtml || discountHtml
+      ? `<div class="plan-badges">${badgeHtml}${discountHtml}</div>`
+      : "";
+  const oldPriceHtml = plan.oldPriceLabel
+    ? `<span class="old-price-anchor">${plan.oldPriceLabel}</span>`
+    : "";
+  const eqHtml =
+    typeof plan.equivalent === "string" && plan.equivalent.trim() !== ""
+      ? `<div class="price-equivalents">${plan.equivalent.trim()}</div>`
+      : "";
+  const subtitleHtml = plan.subtitle
+    ? `<p class="subcopy plan-subtitle">${plan.subtitle}</p>`
+    : "";
+  const cardClass = plan.featured ? "price-box plan-card is-featured" : "price-box plan-card";
+  const btnClass = plan.featured ? "pay-btn is-featured-btn" : "pay-btn is-secondary-btn";
+  const href = plan.payUrl || fallbackUrl;
+
+  return `
+    <div class="${cardClass}">
+      <div class="price-top-row">
+        <div class="price-anchor-row" style="margin: 0;">
+          <span class="price-tag new-price-tag">${plan.priceLabel}</span>
+          ${oldPriceHtml}
+        </div>
+        ${badgesRowHtml}
+      </div>
+      ${eqHtml}
+      <h2 class="plan-title">${plan.title}</h2>
+      ${subtitleHtml}
+      <a
+        class="${btnClass}"
+        href="${href}"
+        data-plan-id="${plan.id || ""}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >${plan.payButtonText}</a>
+    </div>
+  `;
+}
+
 function renderScreen() {
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
   if (!screen) return;
@@ -415,10 +462,6 @@ function renderScreen() {
   }
 
   if (screen.type === "paywall") {
-    const equivalentsHtml = (screen.priceEquivalents || [])
-      .map((line) => `<div>${line}</div>`)
-      .join("");
-
     const notesList = Array.isArray(screen.priceNotes)
       ? screen.priceNotes
       : screen.priceNote
@@ -429,35 +472,30 @@ function renderScreen() {
       .map((note) => `<p class="subcopy price-note-item">${note}</p>`)
       .join("");
 
+    const plans = Array.isArray(screen.plans) ? screen.plans : [];
+    const plansHtml = plans
+      .map((plan) => renderPlanCard(plan, screen.promoBadge, FUNNEL_CONFIG.paywallUrl))
+      .join("");
+
     screenRoot.innerHTML = `
       ${renderExpertBlock(screen)}
       <h1 class="question-title">${screen.question}</h1>
       <p class="subcopy">${screen.description}</p>
-      <div class="price-box">
-        <div class="price-top-row">
-          <span class="subcopy">${screen.priceHeader || "Стоимость полного доступа"}</span>
-          ${screen.promoBadge ? `<span class="promo-pill">${screen.promoBadge}</span>` : ""}
-        </div>
-        <div class="price-anchor-row">
-          <span class="price-tag new-price-tag">${screen.priceLabel}</span>
-          ${screen.oldPriceLabel ? `<span class="old-price-anchor">${screen.oldPriceLabel}</span>` : ""}
-        </div>
-        ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
-        ${notesHtml}
+      <div class="plans-list">
+        ${plansHtml}
       </div>
-      <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
+      ${notesHtml ? `<div class="price-notes-block">${notesHtml}</div>` : ""}
       ${renderReviewsCarousel()}
     `;
 
-    const payBtn = screenRoot.querySelector(".pay-btn");
-    if (payBtn) {
+    screenRoot.querySelectorAll(".pay-btn").forEach((payBtn) => {
       payBtn.addEventListener("click", () => {
         if (state.checkoutClickedSent || !hasAnyContact(state.contacts)) return;
         state.checkoutClickedSent = true;
         sendCheckoutClickToTelegram(getLongPushPayload())
           .catch((err) => console.error(err));
       });
-    }
+    });
 
     bindReviewsCarousel();
   }
